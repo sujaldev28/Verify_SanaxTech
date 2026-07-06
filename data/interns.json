@@ -1,0 +1,38 @@
+[
+  {
+    "id": "STI20260001",
+    "name": "Rahul Sharma",
+    "role": "Software Development Intern",
+    "domain": "Full Stack Development",
+    "joiningDate": "2026-06-01",
+    "endDate": "2026-08-31",
+    "status": "Active"
+  },
+  {
+    "id": "STI20260002",
+    "name": "Priya Patel",
+    "role": "UI/UX Design Intern",
+    "domain": "Product Design",
+    "joiningDate": "2026-05-15",
+    "endDate": "2026-07-15",
+    "status": "Completed"
+  },
+  {
+    "id": "STI20260003",
+    "name": "Amit Verma",
+    "role": "Data Science Intern",
+    "domain": "Machine Learning",
+    "joiningDate": "2026-06-15",
+    "endDate": "2026-09-15",
+    "status": "Terminated"
+  },
+  {
+    "id": "STI20260004",
+    "name": "Sneha Reddy",
+    "role": "Marketing Intern",
+    "domain": "Digital Marketing",
+    "joiningDate": "2026-04-01",
+    "endDate": "2026-05-01",
+    "status": "Inactive"
+  }
+]
