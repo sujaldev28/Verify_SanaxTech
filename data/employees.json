@@ -2,10 +2,9 @@
   {
     "id": "STE20260701",
     "name": "Sujal Hadge",
-    "role": "Web Developer",
-    "domain": "Full Stack Development",
+    "role": "Full Stack Developer",
+    "domain": "Web Developmen",
     "joiningDate": "2026-07-01",
-    "endDate": "Present",
     "status": "Active"
   },
   {
@@ -14,7 +13,6 @@
     "role": "Full Stack Developer",
     "domain": "Web Development",
     "joiningDate": "2026-07-01",
-    "endDate": "Present",
     "status": "Active"
   },
   {
@@ -23,7 +21,6 @@
     "role": "Full Stack Developer",
     "domain": "Web Development",
     "joiningDate": "2026-07-01",
-    "endDate": "Present",
     "status": "Active"
   },
   {
@@ -32,7 +29,6 @@
     "role": "Frontend Developer",
     "domain": "Web Development",
     "joiningDate": "2026-06-15",
-    "endDate": "Present",
     "status": "Active"
   },
   {
@@ -41,7 +37,6 @@
     "role": "Frontend Developer",
     "domain": "Web Development",
     "joiningDate": "2026-06-15",
-    "endDate": "2026-12-15",
-    "status": "Completed"
+    "status": "Active"
   }
 ]

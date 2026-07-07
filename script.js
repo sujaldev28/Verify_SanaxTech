@@ -263,7 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function displayVerification(employee) {
         // Format dates into readable formats (e.g. June 1, 2026)
         const joinDateFormatted = formatDate(employee.joiningDate);
-        const endDateFormatted = formatDate(employee.endDate);
         
         // Timestamp for verification event
         const now = new Date();
@@ -339,10 +338,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="grid-value">${joinDateFormatted}</span>
                     </div>
 
-                    <div class="grid-item">
-                        <span class="grid-label">Relieving Date</span>
-                        <span class="grid-value">${endDateFormatted}</span>
-                    </div>
                 </div>
 
                 <div class="verification-stamp-footer">
