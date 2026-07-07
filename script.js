@@ -235,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Failure: ID is valid format but doesn't exist in registry
                 SecuritySystem.logFailedAttempt(normalizedId);
                 
-                displayError(`INVALID EMPLOYEE ID<br><small style="margin-top: 5px; font-weight: 400; display: inline-block; color: var(--text-muted);">This Employee ID does not exist in the official records of Sanax Tech Pvt. Ltd.</small>`, false);
+                displayError('not_found', false);
                 
                 // Perform Security Assessment
                 detectSuspiciousActivity(normalizedId);
@@ -394,44 +394,58 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {boolean} isEmptySearch Specifies if the error card represents a simple empty input warning
      */
     function displayError(message, isEmptySearch = false) {
+        resultsWrapper.innerHTML = '';
+        const section = document.createElement('section');
+        section.className = 'card glass-card result-card error-card';
+
         if (isEmptySearch) {
-            resultsWrapper.innerHTML = `
-                <section class="card glass-card result-card error-card" style="border-top-color: var(--color-warning);">
-                    <div class="error-details">
-                        <div class="lockout-shield" style="background-color: var(--color-warning-bg); color: var(--color-warning);">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 28px; height: 28px;">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="8" x2="12" y2="12"></line>
-                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                            </svg>
-                        </div>
-                        <h3 class="error-title" style="color: var(--color-warning);">Search Input Warning</h3>
-                        <p class="error-message">${message}</p>
-                    </div>
-                </section>
-            `;
-            // Auto scroll to warning card smoothly
-            setTimeout(() => {
-                resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-            return;
+            section.style.borderTopColor = 'var(--color-warning)';
+            const details = document.createElement('div');
+            details.className = 'error-details';
+
+            const shield = document.createElement('div');
+            shield.className = 'lockout-shield';
+            shield.style.cssText = 'background-color: var(--color-warning-bg); color: var(--color-warning);';
+            shield.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 28px; height: 28px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+
+            const title = document.createElement('h3');
+            title.className = 'error-title';
+            title.style.color = 'var(--color-warning)';
+            title.textContent = 'Search Input Warning';
+
+            const msg = document.createElement('p');
+            msg.className = 'error-message';
+            msg.textContent = message;
+
+            details.appendChild(shield);
+            details.appendChild(title);
+            details.appendChild(msg);
+            section.appendChild(details);
+        } else {
+            const header = document.createElement('div');
+            header.className = 'result-status-header error';
+            header.innerHTML = '<svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> INVALID EMPLOYEE ID';
+
+            const details = document.createElement('div');
+            details.className = 'error-details';
+
+            const msg = document.createElement('p');
+            msg.className = 'error-message';
+            msg.textContent = 'This Employee ID does not exist in the official records of Sanax Tech Pvt. Ltd.';
+
+            const hint = document.createElement('p');
+            hint.className = 'error-action-text';
+            hint.style.color = 'var(--text-muted)';
+            hint.textContent = 'Please double check the format or reach out to the organization for assistance.';
+
+            details.appendChild(msg);
+            details.appendChild(hint);
+            section.appendChild(header);
+            section.appendChild(details);
         }
 
-        resultsWrapper.innerHTML = `
-            <section class="card glass-card result-card error-card">
-                <div class="result-status-header error">
-                    <svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                    INVALID EMPLOYEE ID
-                </div>
-                <div class="error-details">
-                    <p class="error-message">This Employee ID does not exist in the official records of <strong>Sanax Tech Pvt. Ltd.</strong></p>
-                    <p class="error-action-text" style="color: var(--text-muted);">Please double check the format or reach out to the organization for assistance.</p>
-                </div>
-            </section>
-        // Auto scroll to error card smoothly
+        resultsWrapper.appendChild(section);
+        // Auto scroll to card smoothly
         setTimeout(() => {
             resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 100);
@@ -497,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Configure Lockout message
         if (isPermanentRule4) {
             lockoutTitle.textContent = "Security Warning";
-            lockoutMessage.innerHTML = "Possible automated verification attempts detected.<br>Verification has been suspended. Please refresh the page after 60 seconds to continue.";
+            lockoutMessage.textContent = "Possible automated verification attempts detected. Verification has been suspended. Please refresh the page after 60 seconds to continue.";
             hideElement(progressBarFill.parentElement);
             hideElement(countdownSeconds.parentElement);
             
@@ -507,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 60000);
         } else {
             lockoutTitle.textContent = "⚠ Suspicious Activity Detected";
-            lockoutMessage.innerHTML = "Potential enumeration attack detected.<br>Verification has been temporarily restricted.";
+            lockoutMessage.textContent = "Potential enumeration attack detected. Verification has been temporarily restricted.";
             showElement(progressBarFill.parentElement);
             showElement(countdownSeconds.parentElement);
             hideElement(lockoutActions);
