@@ -1,5 +1,5 @@
 /**
- * Internship Verification Portal
+ * Employee Verification Portal
  * Sanax Tech Pvt. Ltd.
  * 
  * Production-ready modular JavaScript codebase.
@@ -53,49 +53,49 @@ const SecuritySystem = {
 };
 
 // ==========================================================================
-// Data Layer - InternshipService (Modular Integration)
+// Data Layer - EmployeeService (Modular Integration)
 // ==========================================================================
-const InternshipService = {
-    cachedInterns: null,
+const EmployeeService = {
+    cachedEmployees: null,
 
     /**
-     * Loads the database list of interns.
+     * Loads the database list of employees.
      * Design is modular so this JSON fetch can be replaced with a REST API, Firebase,
      * Supabase, etc. simply by changing this function's internal fetch logic.
-     * @returns {Promise<Array>} List of intern objects
+     * @returns {Promise<Array>} List of employee objects
      */
-    async loadInterns() {
-        if (this.cachedInterns) {
-            return this.cachedInterns;
+    async loadEmployees() {
+        if (this.cachedEmployees) {
+            return this.cachedEmployees;
         }
 
         try {
             // Emulating async API response delay for premium loading experience
             await new Promise(resolve => setTimeout(resolve, 800));
             
-            const response = await fetch('data/interns.json');
+            const response = await fetch('data/employees.json');
             if (!response.ok) {
-                throw new Error(`Failed to load interns database. HTTP status: ${response.status}`);
+                throw new Error(`Failed to load employees database. HTTP status: ${response.status}`);
             }
-            this.cachedInterns = await response.json();
-            return this.cachedInterns;
+            this.cachedEmployees = await response.json();
+            return this.cachedEmployees;
         } catch (error) {
-            console.error('Error fetching interns database:', error);
+            console.error('Error fetching employees database:', error);
             throw error;
         }
     },
 
     /**
-     * Query the interns registry for a matching ID.
+     * Query the employees registry for a matching ID.
      * Performs normalize-search (case-insensitive, trims white space).
-     * @param {string} id Unique Internship ID to look up
-     * @returns {Promise<Object|null>} Matching intern object or null
+     * @param {string} id Unique Employee ID to look up
+     * @returns {Promise<Object|null>} Matching employee object or null
      */
-    async searchIntern(id) {
-        const interns = await this.loadInterns();
+    async searchEmployee(id) {
+        const employees = await this.loadEmployees();
         const normalizedId = id.trim().toLowerCase();
         
-        const match = interns.find(intern => intern.id.trim().toLowerCase() === normalizedId);
+        const match = employees.find(employee => employee.id.trim().toLowerCase() === normalizedId);
         return match || null;
     }
 };
@@ -105,7 +105,7 @@ const InternshipService = {
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Cache
-    const internshipIdInput = document.getElementById('internshipIdInput');
+    const employeeIdInput = document.getElementById('employeeIdInput');
     const verifyButton = document.getElementById('verifyButton');
     const formatFeedback = document.getElementById('formatFeedback');
     const recentSearchesContainer = document.getElementById('recentSearchesContainer');
@@ -125,49 +125,76 @@ document.addEventListener('DOMContentLoaded', () => {
     // Load recent searches on bootstrap
     loadRecentSearches();
 
+    // Check URL parameters / hash for auto-verification (e.g. ?id=STE20260701, ?STE20260701, or #STE20260701)
+    let autoId = '';
+    
+    // 1. Check hash fragment (e.g. #STE20260701)
+    if (window.location.hash) {
+        autoId = window.location.hash.substring(1);
+    }
+    
+    // 2. Check query parameters
+    if (!autoId && window.location.search) {
+        const urlParams = new URLSearchParams(window.location.search);
+        autoId = urlParams.get('id');
+        
+        // If no 'id' parameter is found, check if the raw query key is the ID (e.g. ?STE20260701)
+        if (!autoId) {
+            const keys = Array.from(urlParams.keys());
+            if (keys.length > 0 && /^STE\d{8}$/i.test(keys[0])) {
+                autoId = keys[0];
+            }
+        }
+    }
+    
+    if (autoId) {
+        employeeIdInput.value = autoId.trim().toUpperCase();
+        // Automatically trigger search query
+        handleVerification();
+    }
+
     // Event Listeners
     verifyButton.addEventListener('click', handleVerification);
-    internshipIdInput.addEventListener('keypress', (e) => {
+    employeeIdInput.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
             handleVerification();
         }
     });
 
-    // Real-time keystroke visual validation
-    internshipIdInput.addEventListener('input', () => {
-        const value = internshipIdInput.value.trim();
-        
-        // Remove error outline style as user types
-        internshipIdInput.classList.remove('shake-input');
-
-        if (value === "") {
-            hideElement(formatFeedback);
-            return;
-        }
-
-        // Live format testing
-        if (validateID(value)) {
-            formatFeedback.textContent = "✓ Correct ID Format";
-            formatFeedback.className = "format-feedback success-message";
-            showElement(formatFeedback);
+    // Toggle input field visibility mask (Reveal/Hide)
+    const toggleInputMask = document.getElementById('toggleInputMask');
+    toggleInputMask.addEventListener('click', () => {
+        const eyeOffIcon = toggleInputMask.querySelector('.icon-eye-off');
+        const eyeIcon = toggleInputMask.querySelector('.icon-eye');
+        if (employeeIdInput.type === 'password') {
+            employeeIdInput.type = 'text';
+            eyeOffIcon.classList.add('hidden');
+            eyeIcon.classList.remove('hidden');
         } else {
-            formatFeedback.textContent = "Expected Format: STI + 8 digits (e.g. STI20260001)";
-            formatFeedback.className = "format-feedback error-message";
-            showElement(formatFeedback);
+            employeeIdInput.type = 'password';
+            eyeOffIcon.classList.remove('hidden');
+            eyeIcon.classList.add('hidden');
         }
+    });
+
+    // Real-time keystroke visual validation
+    employeeIdInput.addEventListener('input', () => {
+        // Remove error outline style as user types
+        employeeIdInput.classList.remove('shake-input');
+        hideElement(formatFeedback);
     });
 
     /**
      * Primary handler when user clicks verify or presses Enter.
      */
     async function handleVerification() {
-        const inputId = internshipIdInput.value;
+        const inputId = employeeIdInput.value;
         const normalizedId = inputId.trim();
 
         // 1. Check for Empty Search
         if (!normalizedId) {
-            internshipIdInput.classList.add('shake-input');
-            displayError("Please enter an Internship ID.", true);
+            employeeIdInput.classList.add('shake-input');
+            displayError("Please enter an Employee ID.", true);
             return;
         }
 
@@ -175,12 +202,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const isValidFormat = validateID(normalizedId);
         
         if (!isValidFormat) {
-            internshipIdInput.classList.add('shake-input');
+            employeeIdInput.classList.add('shake-input');
             
             // Log as failed attempt for security checks (Rule 3)
             SecuritySystem.logFailedAttempt(normalizedId);
             
-            displayError(`Invalid Internship ID format.<br><small style="margin-top: 5px; display: inline-block;">Expected format: <strong>STI20260001</strong> (STI followed by 8 digits)</small>`, false);
+            displayError(`Invalid Employee ID format.`, false);
             
             // Perform Security Assessment
             detectSuspiciousActivity(normalizedId);
@@ -195,20 +222,20 @@ document.addEventListener('DOMContentLoaded', () => {
         showLoading();
 
         try {
-            // 3. Query Database / InternshipService
-            const intern = await InternshipService.searchIntern(normalizedId);
+            // 3. Query Database / EmployeeService
+            const employee = await EmployeeService.searchEmployee(normalizedId);
             hideLoading();
 
-            if (intern) {
-                // Success: Display Verified Intern details
-                displayVerification(intern);
+            if (employee) {
+                // Success: Display Verified Employee details
+                displayVerification(employee);
                 // Save ID to recent searches cache (normalize to database casing)
-                saveRecentSearch(intern.id);
+                saveRecentSearch(employee.id);
             } else {
                 // Failure: ID is valid format but doesn't exist in registry
                 SecuritySystem.logFailedAttempt(normalizedId);
                 
-                displayError(`INVALID INTERNSHIP ID<br><small style="margin-top: 5px; font-weight: 400; display: inline-block; color: var(--text-muted);">This Internship ID does not exist in the official records of Sanax Tech Pvt. Ltd.</small>`, false);
+                displayError(`INVALID EMPLOYEE ID<br><small style="margin-top: 5px; font-weight: 400; display: inline-block; color: var(--text-muted);">This Employee ID does not exist in the official records of Sanax Tech Pvt. Ltd.</small>`, false);
                 
                 // Perform Security Assessment
                 detectSuspiciousActivity(normalizedId);
@@ -225,18 +252,18 @@ document.addEventListener('DOMContentLoaded', () => {
      * @returns {boolean}
      */
     function validateID(id) {
-        const regex = /^STI\d{8}$/i;
+        const regex = /^STE\d{8}$/i;
         return regex.test(id);
     }
 
     /**
      * Displays a successful verification details card.
-     * @param {Object} intern 
+     * @param {Object} employee 
      */
-    function displayVerification(intern) {
+    function displayVerification(employee) {
         // Format dates into readable formats (e.g. June 1, 2026)
-        const joinDateFormatted = formatDate(intern.joiningDate);
-        const endDateFormatted = formatDate(intern.endDate);
+        const joinDateFormatted = formatDate(employee.joiningDate);
+        const endDateFormatted = formatDate(employee.endDate);
         
         // Timestamp for verification event
         const now = new Date();
@@ -252,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Determine Status badge CSS class
         let statusClass = 'inactive';
-        const statusLower = intern.status.toLowerCase();
+        const statusLower = employee.status.toLowerCase();
         if (statusLower === 'active') statusClass = 'active';
         else if (statusLower === 'completed') statusClass = 'completed';
         else if (statusLower === 'terminated') statusClass = 'terminated';
@@ -260,39 +287,51 @@ document.addEventListener('DOMContentLoaded', () => {
         // Render card
         resultsWrapper.innerHTML = `
             <section class="card glass-card result-card verified-card">
-                <div class="watermark">STI</div>
+                <div class="watermark">STE</div>
                 
                 <div class="result-status-header verified">
                     <svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    VERIFIED INTERN
+                    VERIFIED EMPLOYEE
                 </div>
 
-                <div class="intern-grid">
+                <div class="employee-grid">
                     <div class="grid-item grid-item-full">
-                        <span class="grid-label">Intern Name</span>
-                        <span class="grid-value intern-name">${escapeHTML(intern.name)}</span>
+                        <span class="grid-label">Employee Name</span>
+                        <span class="grid-value employee-name">${escapeHTML(employee.name)}</span>
                     </div>
                     
                     <div class="grid-item">
-                        <span class="grid-label">Internship ID</span>
-                        <span class="grid-value" style="font-family: monospace; letter-spacing: 0.5px;">${intern.id}</span>
+                        <span class="grid-label">Employee ID</span>
+                        <div class="grid-value-wrapper">
+                            <span class="grid-value" id="displayedEmployeeId" style="font-family: monospace; letter-spacing: 0.5px;">STE••••${employee.id.slice(-4)}</span>
+                            <button type="button" id="toggleDisplayMask" class="btn-toggle-display-mask" aria-label="Reveal ID">
+                                <svg class="icon-eye-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <svg class="icon-eye-off-small hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid-item">
                         <span class="grid-label">Current Status</span>
-                        <span class="status-badge ${statusClass}">${intern.status}</span>
+                        <span class="status-badge ${statusClass}">${employee.status}</span>
                     </div>
 
                     <div class="grid-item">
                         <span class="grid-label">Role</span>
-                        <span class="grid-value">${escapeHTML(intern.role)}</span>
+                        <span class="grid-value">${escapeHTML(employee.role)}</span>
                     </div>
 
                     <div class="grid-item">
                         <span class="grid-label">Domain</span>
-                        <span class="grid-value">${escapeHTML(intern.domain)}</span>
+                        <span class="grid-value">${escapeHTML(employee.domain)}</span>
                     </div>
 
                     <div class="grid-item">
@@ -301,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
 
                     <div class="grid-item">
-                        <span class="grid-label">End Date</span>
+                        <span class="grid-label">Relieving Date</span>
                         <span class="grid-value">${endDateFormatted}</span>
                     </div>
                 </div>
@@ -323,6 +362,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </section>
         `;
+
+        // Toggle displayed employee ID mask
+        const toggleDisplayMask = document.getElementById('toggleDisplayMask');
+        const displayedEmployeeId = document.getElementById('displayedEmployeeId');
+        const eyeSmall = toggleDisplayMask.querySelector('.icon-eye-small');
+        const eyeOffSmall = toggleDisplayMask.querySelector('.icon-eye-off-small');
+
+        toggleDisplayMask.addEventListener('click', () => {
+            const isMasked = displayedEmployeeId.textContent.includes('•');
+            if (isMasked) {
+                displayedEmployeeId.textContent = employee.id;
+                eyeSmall.classList.add('hidden');
+                eyeOffSmall.classList.remove('hidden');
+            } else {
+                displayedEmployeeId.textContent = `STE••••${employee.id.slice(-4)}`;
+                eyeSmall.classList.remove('hidden');
+                eyeOffSmall.classList.add('hidden');
+            }
+        });
+
+        // Auto scroll to details card smoothly
+        setTimeout(() => {
+            resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
     }
 
     /**
@@ -347,6 +410,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </section>
             `;
+            // Auto scroll to warning card smoothly
+            setTimeout(() => {
+                resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
             return;
         }
 
@@ -357,14 +424,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
-                    INVALID INTERNSHIP ID
+                    INVALID EMPLOYEE ID
                 </div>
                 <div class="error-details">
-                    <p class="error-message">This Internship ID does not exist in the official records of <strong>Sanax Tech Pvt. Ltd.</strong></p>
+                    <p class="error-message">This Employee ID does not exist in the official records of <strong>Sanax Tech Pvt. Ltd.</strong></p>
                     <p class="error-action-text" style="color: var(--text-muted);">Please double check the format or reach out to the organization for assistance.</p>
                 </div>
             </section>
-        `;
+        // Auto scroll to error card smoothly
+        setTimeout(() => {
+            resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
     }
 
     /**
@@ -373,15 +443,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function showLoading() {
         showElement(loaderContainer);
         // Disable input while running search
-        internshipIdInput.disabled = true;
+        employeeIdInput.disabled = true;
         verifyButton.disabled = true;
     }
 
     function hideLoading() {
         hideElement(loaderContainer);
-        internshipIdInput.disabled = false;
+        employeeIdInput.disabled = false;
         verifyButton.disabled = false;
-        internshipIdInput.focus();
+        employeeIdInput.focus();
     }
 
     /**
@@ -417,8 +487,8 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function triggerLockout(isPermanentRule4) {
         // Disables inputs
-        internshipIdInput.value = "";
-        internshipIdInput.disabled = true;
+        employeeIdInput.value = "";
+        employeeIdInput.disabled = true;
         verifyButton.disabled = true;
         hideElement(formatFeedback);
         resultsWrapper.innerHTML = "";
@@ -472,12 +542,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 // Unlock systems
                 hideElement(lockoutOverlay);
-                internshipIdInput.disabled = false;
+                employeeIdInput.disabled = false;
                 verifyButton.disabled = false;
                 
                 // Reset failed attempts log to allow recovery
                 SecuritySystem.failedAttemptsLog = [];
-                internshipIdInput.focus();
+                employeeIdInput.focus();
             }
         }, 1000);
     }
@@ -525,11 +595,9 @@ document.addEventListener('DOMContentLoaded', () => {
         recent.forEach(id => {
             const badge = document.createElement('span');
             badge.className = 'recent-badge';
-            badge.textContent = id;
+            badge.textContent = `STE••••${id.slice(-4)}`;
             badge.addEventListener('click', () => {
-                internshipIdInput.value = id;
-                // Trigger visual validations
-                internshipIdInput.dispatchEvent(new Event('input'));
+                employeeIdInput.value = id;
                 handleVerification();
             });
             recentSearchesList.appendChild(badge);

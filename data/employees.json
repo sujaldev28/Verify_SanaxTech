@@ -1,47 +1,47 @@
 [
   {
-    "id": "STI20260701",
+    "id": "STE20260701",
     "name": "Sujal Hadge",
-    "role": "Web Development Intern",
+    "role": "Web Developer",
     "domain": "Full Stack Development",
     "joiningDate": "2026-07-01",
-    "endDate": "2026-12-31",
+    "endDate": "Present",
     "status": "Active"
   },
   {
-    "id": "STI20260702",
+    "id": "STE20260702",
     "name": "Om Dhage",
-    "role": "Full Stack Developer Intern",
+    "role": "Full Stack Developer",
     "domain": "Web Development",
     "joiningDate": "2026-07-01",
-    "endDate": "2026-12-31",
+    "endDate": "Present",
     "status": "Active"
   },
   {
-    "id": "STI20260703",
+    "id": "STE20260703",
     "name": "Muskan Mistry",
-    "role": "Full Stack Developer Intern",
+    "role": "Full Stack Developer",
     "domain": "Web Development",
     "joiningDate": "2026-07-01",
-    "endDate": "2026-12-31",
+    "endDate": "Present",
     "status": "Active"
   },
   {
-    "id": "STI20260704",
+    "id": "STE20260704",
     "name": "Himanshu Borkar",
-    "role": "Frontend Development Intern",
+    "role": "Frontend Developer",
     "domain": "Web Development",
     "joiningDate": "2026-06-15",
-    "endDate": "2026-09-15",
+    "endDate": "Present",
     "status": "Active"
   },
   {
-    "id": "STI20260705",
+    "id": "STE20260705",
     "name": "Rohan Fasate",
-    "role": "Frontend Development Intern",
+    "role": "Frontend Developer",
     "domain": "Web Development",
     "joiningDate": "2026-06-15",
-    "endDate": "2026-09-15",
-    "status": "Active"
+    "endDate": "2026-12-15",
+    "status": "Completed"
   }
 ]
