@@ -9,46 +9,83 @@
 // Security & Fraud Detection State
 // ==========================================================================
 const SecuritySystem = {
-    // Generate a unique session token for the current tab/load
-    sessionToken: `sess_${Math.random().toString(36).slice(2, 11)}_${Date.now()}`,
-    
-    // In-memory log of failed verification searches
-    // Stores: { id: string, timestamp: Date, browserSession: string }
-    failedAttemptsLog: [],
+    getFailedAttempts() {
+        try {
+            return JSON.parse(localStorage.getItem('sanax_failed_attempts')) || [];
+        } catch (e) {
+            return [];
+        }
+    },
 
-    /**
-     * Log a failed verification attempt.
-     * @param {string} id The ID that was searched
-     */
+    saveFailedAttempts(attempts) {
+        try {
+            localStorage.setItem('sanax_failed_attempts', JSON.stringify(attempts));
+        } catch (e) {
+            console.warn('Unable to save failed attempts:', e);
+        }
+    },
+
+    getLockoutTime() {
+        try {
+            return parseInt(localStorage.getItem('sanax_lockout_until'), 10) || 0;
+        } catch (e) {
+            return 0;
+        }
+    },
+
+    setLockoutTime(timestamp) {
+        try {
+            localStorage.setItem('sanax_lockout_until', timestamp.toString());
+        } catch (e) {
+            console.warn('Unable to set lockout time:', e);
+        }
+    },
+
+    clearLockoutTime() {
+        try {
+            localStorage.removeItem('sanax_lockout_until');
+        } catch (e) {
+            console.warn('Unable to clear lockout time:', e);
+        }
+    },
+
     logFailedAttempt(id) {
-        this.failedAttemptsLog.push({
+        const now = Date.now();
+        let attempts = this.getFailedAttempts();
+        
+        // Clean attempts older than 1 hour to prevent bloat
+        attempts = attempts.filter(attempt => now - attempt.timestamp < 3600000);
+        
+        attempts.push({
             id: id,
-            timestamp: new Date(),
-            browserSession: this.sessionToken
+            timestamp: now
         });
+        
+        this.saveFailedAttempts(attempts);
     },
 
-    /**
-     * Returns the count of failed attempts for a specific ID in this session.
-     * @param {string} id 
-     */
     getFailedCountForId(id) {
-        return this.failedAttemptsLog.filter(attempt => attempt.id.toLowerCase() === id.toLowerCase()).length;
+        const attempts = this.getFailedAttempts();
+        const normalizedId = id.trim().toLowerCase();
+        return attempts.filter(attempt => attempt.id.toLowerCase() === normalizedId).length;
     },
 
-    /**
-     * Returns the number of unique invalid IDs searched in this session.
-     */
     getUniqueFailedIdsCount() {
-        const uniqueIds = new Set(this.failedAttemptsLog.map(attempt => attempt.id.toLowerCase()));
+        const attempts = this.getFailedAttempts();
+        const uniqueIds = new Set(attempts.map(attempt => attempt.id.toLowerCase()));
         return uniqueIds.size;
     },
 
-    /**
-     * Returns the total count of failed attempts in this session.
-     */
     getTotalFailedCount() {
-        return this.failedAttemptsLog.length;
+        return this.getFailedAttempts().length;
+    },
+
+    clearAttempts() {
+        try {
+            localStorage.removeItem('sanax_failed_attempts');
+        } catch (e) {
+            console.warn('Unable to clear attempts:', e);
+        }
     }
 };
 
@@ -57,15 +94,15 @@ const SecuritySystem = {
 // ==========================================================================
 const FALLBACK_EMPLOYEES = [
     {
-        "id": "STE20260701",
+        "id": "STI20260701",
         "name": "Sujal Hadge",
         "role": "Full Stack Developer",
-        "domain": "Web Developmen",
+        "domain": "Web Development",
         "joiningDate": "2026-07-01",
         "status": "Active"
     },
     {
-        "id": "STE20260702",
+        "id": "STI20260702",
         "name": "Om Dhage",
         "role": "Full Stack Developer",
         "domain": "Web Development",
@@ -73,7 +110,7 @@ const FALLBACK_EMPLOYEES = [
         "status": "Active"
     },
     {
-        "id": "STE20260703",
+        "id": "STI20260703",
         "name": "Muskan Mistry",
         "role": "Full Stack Developer",
         "domain": "Web Development",
@@ -81,19 +118,19 @@ const FALLBACK_EMPLOYEES = [
         "status": "Active"
     },
     {
-        "id": "STE20260704",
+        "id": "STI20260704",
         "name": "Himanshu Borkar",
         "role": "Frontend Developer",
         "domain": "Web Development",
-        "joiningDate": "2026-06-15",
+        "joiningDate": "2026-07-01",
         "status": "Active"
     },
     {
-        "id": "STE20260705",
+        "id": "STI20260705",
         "name": "Rohan Fasate",
         "role": "Frontend Developer",
         "domain": "Web Development",
-        "joiningDate": "2026-06-15",
+        "joiningDate": "2026-07-01",
         "status": "Active"
     }
 ];
@@ -168,22 +205,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBarFill = document.getElementById('progressBarFill');
     const lockoutActions = document.getElementById('lockoutActions');
 
-    // Check if browser supports -webkit-text-security
-    const supportsTextSecurity = window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc');
-
-    // Initialize masking strategy
-    if (!supportsTextSecurity) {
-        // Fallback for non-WebKit browsers (e.g. Firefox)
-        employeeIdInput.type = 'password';
-        employeeIdInput.classList.remove('text-security-masked');
-    } else {
-        // Use CSS masking for WebKit browsers to prevent password manager popups
-        employeeIdInput.type = 'text';
-        employeeIdInput.classList.add('text-security-masked');
-    }
-
     // Load recent searches on bootstrap
     loadRecentSearches();
+
+    // Check for active lockout on page load
+    const lockoutUntil = SecuritySystem.getLockoutTime();
+    const now = Date.now();
+    if (lockoutUntil > now) {
+        const remainingSeconds = Math.ceil((lockoutUntil - now) / 1000);
+        triggerLockout(remainingSeconds);
+    }
 
     // Check URL parameters / hash for auto-verification (e.g. ?id=STE20260701, ?STE20260701, or #STE20260701)
     let autoId = '';
@@ -198,10 +229,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const urlParams = new URLSearchParams(window.location.search);
         autoId = urlParams.get('id');
         
-        // If no 'id' parameter is found, check if the raw query key is the ID (e.g. ?STE20260701)
+        // If no 'id' parameter is found, check if the raw query key is the ID (e.g. ?STI2020XXXX)
         if (!autoId) {
             const keys = Array.from(urlParams.keys());
-            if (keys.length > 0 && /^STE\d{8}$/i.test(keys[0])) {
+            if (keys.length > 0 && /^(STE|STI)\d{8}$/i.test(keys[0])) {
                 autoId = keys[0];
             }
         }
@@ -209,7 +240,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (autoId) {
         employeeIdInput.value = autoId.trim().toUpperCase();
-        // Automatically trigger search query
+        // Trigger input event to run the format validation check
+        employeeIdInput.dispatchEvent(new Event('input'));
+        // Automatically execute search for URL parameters/hashes
         handleVerification();
     }
 
@@ -221,43 +254,70 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Toggle input field visibility mask (Reveal/Hide)
-    const toggleInputMask = document.getElementById('toggleInputMask');
-    toggleInputMask.addEventListener('click', () => {
-        const eyeOffIcon = toggleInputMask.querySelector('.icon-eye-off');
-        const eyeIcon = toggleInputMask.querySelector('.icon-eye');
+    // Real-time keystroke visual validation (Active Prompt format helper)
+    employeeIdInput.addEventListener('input', () => {
+        employeeIdInput.classList.remove('shake-input');
         
-        if (supportsTextSecurity) {
-            // WebKit/Blink approach: toggle CSS masking class
-            const isMasked = employeeIdInput.classList.contains('text-security-masked');
-            if (isMasked) {
-                employeeIdInput.classList.remove('text-security-masked');
-                eyeOffIcon.classList.add('hidden');
-                eyeIcon.classList.remove('hidden');
-            } else {
-                employeeIdInput.classList.add('text-security-masked');
-                eyeOffIcon.classList.remove('hidden');
-                eyeIcon.classList.add('hidden');
-            }
-        } else {
-            // Fallback (Firefox) approach: toggle type property
-            if (employeeIdInput.type === 'password') {
-                employeeIdInput.type = 'text';
-                eyeOffIcon.classList.add('hidden');
-                eyeIcon.classList.remove('hidden');
-            } else {
-                employeeIdInput.type = 'password';
-                eyeOffIcon.classList.remove('hidden');
-                eyeIcon.classList.add('hidden');
+        const val = employeeIdInput.value.trim();
+        if (!val) {
+            hideElement(formatFeedback);
+            return;
+        }
+
+        const upperVal = val.toUpperCase();
+        
+        // Validate Prefix progress
+        const isPrefixValid = 'STE'.startsWith(upperVal) || 'STI'.startsWith(upperVal) || upperVal.startsWith('STE') || upperVal.startsWith('STI');
+        
+        if (!isPrefixValid) {
+            showElement(formatFeedback);
+            formatFeedback.className = 'format-feedback error-message';
+            formatFeedback.textContent = 'ID must start with STE or STI (e.g., STI2020XXXX).';
+            return;
+        }
+
+        if (upperVal.length < 3) {
+            showElement(formatFeedback);
+            formatFeedback.className = 'format-feedback info-message';
+            formatFeedback.textContent = 'Enter prefix STE or STI...';
+            return;
+        }
+
+        // Validate the digits part
+        const prefix = upperVal.substring(0, 3);
+        const digits = upperVal.substring(3);
+
+        if (digits.length > 0) {
+            const isDigitsOnly = /^\d+$/.test(digits);
+            if (!isDigitsOnly) {
+                showElement(formatFeedback);
+                formatFeedback.className = 'format-feedback error-message';
+                formatFeedback.textContent = 'Only digits are allowed after the prefix (e.g., STI2020XXXX).';
+                return;
             }
         }
-    });
 
-    // Real-time keystroke visual validation
-    employeeIdInput.addEventListener('input', () => {
-        // Remove error outline style as user types
-        employeeIdInput.classList.remove('shake-input');
-        hideElement(formatFeedback);
+        if (digits.length < 8) {
+            const remaining = 8 - digits.length;
+            showElement(formatFeedback);
+            formatFeedback.className = 'format-feedback info-message';
+            formatFeedback.textContent = `Enter ${remaining} more digit${remaining > 1 ? 's' : ''} (e.g., ${prefix}2020XXXX)...`;
+            return;
+        }
+
+        if (digits.length === 8) {
+            showElement(formatFeedback);
+            formatFeedback.className = 'format-feedback success-message';
+            formatFeedback.textContent = '✓ Valid format. Ready to verify.';
+            return;
+        }
+
+        if (digits.length > 8) {
+            showElement(formatFeedback);
+            formatFeedback.className = 'format-feedback error-message';
+            formatFeedback.textContent = 'ID must be exactly 11 characters (e.g., STI2020XXXX).';
+            return;
+        }
     });
 
     /**
@@ -328,7 +388,8 @@ document.addEventListener('DOMContentLoaded', () => {
      * @returns {boolean}
      */
     function validateID(id) {
-        const regex = /^STE\d{8}$/i;
+        // Allows both STE (Employee) and STI (Intern) prefixes
+        const regex = /^(STE|STI)\d{8}$/i;
         return regex.test(id);
     }
 
@@ -360,15 +421,18 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (statusLower === 'terminated') statusClass = 'terminated';
 
         // Render card
+        const idPrefix = employee.id.substring(0, 3).toUpperCase();
+        const personnelType = idPrefix === 'STI' ? 'Intern' : 'Employee';
+
         resultsWrapper.innerHTML = `
             <section class="card glass-card result-card verified-card">
-                <div class="watermark">STE</div>
+                <div class="watermark">${idPrefix}</div>
                 
                 <div class="result-status-header verified">
                     <svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    VERIFIED PERSONNEL
+                    VERIFIED ${personnelType.toUpperCase()}
                 </div>
 
                 <div class="employee-grid">
@@ -379,19 +443,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                     <div class="grid-item">
                         <span class="grid-label">ID Number</span>
-                        <div class="grid-value-wrapper">
-                            <span class="grid-value" id="displayedEmployeeId" style="font-family: monospace; letter-spacing: 0.5px;">STE••••${employee.id.slice(-4)}</span>
-                            <button type="button" id="toggleDisplayMask" class="btn-toggle-display-mask" aria-label="Reveal ID">
-                                <svg class="icon-eye-small" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                                <svg class="icon-eye-off-small hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                                </svg>
-                            </button>
-                        </div>
+                        <span class="grid-value" id="displayedEmployeeId" style="font-family: monospace; letter-spacing: 0.5px;">${employee.id}</span>
+                    </div>
+
+                    <div class="grid-item">
+                        <span class="grid-label">Category</span>
+                        <span class="grid-value" style="font-weight: 700; color: var(--accent-blue);">${personnelType}</span>
                     </div>
 
                     <div class="grid-item">
@@ -413,7 +470,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="grid-label">Joining Date</span>
                         <span class="grid-value">${joinDateFormatted}</span>
                     </div>
-
                 </div>
 
                 <div class="verification-stamp-footer">
@@ -433,25 +489,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             </section>
         `;
-
-        // Toggle displayed employee ID mask
-        const toggleDisplayMask = document.getElementById('toggleDisplayMask');
-        const displayedEmployeeId = document.getElementById('displayedEmployeeId');
-        const eyeSmall = toggleDisplayMask.querySelector('.icon-eye-small');
-        const eyeOffSmall = toggleDisplayMask.querySelector('.icon-eye-off-small');
-
-        toggleDisplayMask.addEventListener('click', () => {
-            const isMasked = displayedEmployeeId.textContent.includes('•');
-            if (isMasked) {
-                displayedEmployeeId.textContent = employee.id;
-                eyeSmall.classList.add('hidden');
-                eyeOffSmall.classList.remove('hidden');
-            } else {
-                displayedEmployeeId.textContent = `STE••••${employee.id.slice(-4)}`;
-                eyeSmall.classList.remove('hidden');
-                eyeOffSmall.classList.add('hidden');
-            }
-        });
 
         // Auto scroll to details card smoothly
         setTimeout(() => {
@@ -514,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const hint = document.createElement('p');
             hint.className = 'error-action-text';
             hint.style.color = 'var(--text-muted)';
-            hint.textContent = 'The ID must follow the desired format: STE followed by 8 digits (e.g., STE20260701).';
+            hint.textContent = 'The ID must follow the desired format: STE or STI followed by 8 digits (e.g., STI2020XXXX).';
 
             details.appendChild(title);
             details.appendChild(msg);
@@ -579,13 +616,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // RULE 4: If more than 20 total failed attempts occur, trigger persistent Lockout screen
         if (totalFailedCount > 20) {
-            triggerLockout(true); // Permanent session block (instructs user to refresh after 60s)
+            triggerLockout(60); 
             return;
         }
 
         // RULE 2: If more than 10 unique invalid IDs are searched, trigger 60s Lockout
         if (uniqueFailedCount > 10) {
-            triggerLockout(false); // 60s timer block
+            triggerLockout(60);
             return;
         }
 
@@ -597,9 +634,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /**
      * Disable input interfaces and display custom overlay lockout warnings.
-     * @param {boolean} isPermanentRule4 
+     * @param {number} durationSeconds 
      */
-    function triggerLockout(isPermanentRule4) {
+    function triggerLockout(durationSeconds) {
         // Disables inputs
         employeeIdInput.value = "";
         employeeIdInput.disabled = true;
@@ -608,60 +645,59 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsWrapper.innerHTML = "";
         hideElement(suspiciousActivityBanner);
 
+        // Save expiration time to localStorage to prevent refresh bypasses
+        const now = Date.now();
+        const lockoutExpiration = now + (durationSeconds * 1000);
+        SecuritySystem.setLockoutTime(lockoutExpiration);
+
         // Configure Lockout message
-        if (isPermanentRule4) {
-            lockoutTitle.textContent = "Security Warning";
-            lockoutMessage.textContent = "Possible automated verification attempts detected. Verification has been suspended. Please refresh the page after 60 seconds to continue.";
-            hideElement(progressBarFill.parentElement);
-            hideElement(countdownSeconds.parentElement);
-            
-            // Wait 60s before revealing the "Refresh" action button
-            setTimeout(() => {
-                showElement(lockoutActions);
-            }, 60000);
-        } else {
-            lockoutTitle.textContent = "⚠ Suspicious Activity Detected";
-            lockoutMessage.textContent = "Potential enumeration attack detected. Verification has been temporarily restricted.";
-            showElement(progressBarFill.parentElement);
-            showElement(countdownSeconds.parentElement);
-            hideElement(lockoutActions);
-            
-            // Initiate 60 second countdown timer
-            disableSearchTemporarily(60);
-        }
+        lockoutTitle.textContent = "⚠ Suspicious Activity Detected";
+        lockoutMessage.textContent = "Potential automated verification or brute force attack detected. Verification functionality has been temporarily restricted.";
+        showElement(progressBarFill.parentElement);
+        showElement(countdownSeconds.parentElement);
+        hideElement(lockoutActions);
 
         // Present lockout UI overlay
         showElement(lockoutOverlay);
+
+        // Initiate countdown timer
+        disableSearchTemporarily(durationSeconds);
     }
 
     /**
-     * Count down timer to unlock system for Rule 2.
+     * Count down timer to unlock system
      * @param {number} durationSeconds 
      */
     function disableSearchTemporarily(durationSeconds) {
+        if (window.lockoutInterval) {
+            clearInterval(window.lockoutInterval);
+        }
+
         let remaining = durationSeconds;
         countdownSeconds.textContent = remaining;
         progressBarFill.style.width = "100%";
 
-        const interval = setInterval(() => {
+        window.lockoutInterval = setInterval(() => {
             remaining--;
-            countdownSeconds.textContent = remaining;
             
-            // Shrink progress bar
-            const percentage = (remaining / durationSeconds) * 100;
-            progressBarFill.style.width = `${percentage}%`;
-
             if (remaining <= 0) {
-                clearInterval(interval);
+                clearInterval(window.lockoutInterval);
+                window.lockoutInterval = null;
                 
                 // Unlock systems
                 hideElement(lockoutOverlay);
                 employeeIdInput.disabled = false;
                 verifyButton.disabled = false;
                 
-                // Reset failed attempts log to allow recovery
-                SecuritySystem.failedAttemptsLog = [];
+                // Reset failed attempts log and lockout time to allow recovery
+                SecuritySystem.clearAttempts();
+                SecuritySystem.clearLockoutTime();
                 employeeIdInput.focus();
+            } else {
+                countdownSeconds.textContent = remaining;
+                // Shrink progress bar
+                const percentage = (remaining / durationSeconds) * 100;
+                progressBarFill.style.width = `${percentage}%`;
             }
         }, 1000);
     }

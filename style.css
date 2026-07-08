@@ -117,25 +117,48 @@ body {
     animation: fadeInDown 0.8s ease-out;
 }
 
-.logo-wrapper {
+.header-brand-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
     margin-bottom: 1.25rem;
-    position: relative;
+    padding: 6px 16px;
     border-radius: var(--border-radius-lg);
-    padding: 6px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(226,232,240,0.5));
+    background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(226,232,240,0.65));
     box-shadow: var(--shadow-md);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
 }
 
-.logo-wrapper:hover {
-    transform: scale(1.03);
+.header-brand-wrapper:hover {
+    transform: scale(1.025);
     box-shadow: var(--shadow-lg);
 }
 
 .company-logo {
-    height: 64px;
-    object-fit: contain;
+    height: 42px;
+    width: 42px;
+    object-fit: cover;
+    object-position: center;
     display: block;
+}
+
+.header-logo-text {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    letter-spacing: 0.5px;
+    font-family: 'Outfit', sans-serif;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+}
+
+.header-logo-subtext {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.2px;
 }
 
 .portal-title {
@@ -245,7 +268,7 @@ body {
 #employeeIdInput {
     width: 100%;
     height: 56px;
-    padding: 0 3.25rem 0 3.125rem;
+    padding: 0 1.25rem 0 3.125rem;
     font-family: inherit;
     font-size: 1.05rem;
     font-weight: 500;
@@ -262,11 +285,6 @@ body {
     border-color: var(--accent-blue);
     box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.1);
     background-color: var(--bg-white);
-}
-
-/* Webkit-specific text security masking to prevent browser password manager interference */
-.text-security-masked {
-    -webkit-text-security: disc !important;
 }
 
 
@@ -338,6 +356,12 @@ body {
     color: #047857;
     background-color: #ecfdf5;
     border: 1px solid #d1fae5;
+}
+
+.format-feedback.info-message {
+    color: #0070f3;
+    background-color: #ebf5ff;
+    border: 1px solid rgba(0, 112, 243, 0.15);
 }
 
 .hidden {
@@ -920,6 +944,16 @@ body {
     font-weight: 800;
     color: #ffffff;
     letter-spacing: 0.5px;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+}
+
+.footer-logo-subtext {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.2px;
 }
 
 .text-green {
@@ -1185,59 +1219,4 @@ body {
     }
 }
 
-/* Visibility / Masking Toggles */
-.btn-toggle-mask {
-    position: absolute;
-    right: 1.15rem;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    border-radius: var(--border-radius-sm);
-    transition: all 0.2s ease;
-}
 
-.btn-toggle-mask:hover {
-    color: var(--accent-blue);
-    background-color: rgba(0, 112, 243, 0.06);
-}
-
-.btn-toggle-mask svg {
-    width: 20px;
-    height: 20px;
-}
-
-.grid-value-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.btn-toggle-display-mask {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-}
-
-.btn-toggle-display-mask:hover {
-    color: var(--accent-blue);
-    background-color: rgba(0, 112, 243, 0.05);
-}
-
-.btn-toggle-display-mask svg {
-    width: 16px;
-    height: 16px;
-}

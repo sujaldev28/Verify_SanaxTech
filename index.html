@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee & Intern Verification Portal - Sanax Tech Pvt. Ltd.</title>
-    <meta name="description" content="Verify the authenticity of employee and intern credentials with Sanax Tech Pvt. Ltd. Official secure portal.">
+    <meta name="description" content="Official verification registry for Sanax Tech Pvt. Ltd. Verify the credentials, roles, and status of employees and interns.">
     <link rel="icon" type="image/png" href="assets/favicon.png">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,11 +21,12 @@
     <div class="app-container">
         <!-- Main Header -->
         <header class="main-header">
-            <div class="logo-wrapper">
+            <div class="header-brand-wrapper" onclick="window.location.reload()">
                 <img src="assets/logo.png" alt="Sanax Tech Logo" class="company-logo" id="companyLogo">
+                <span class="header-logo-text">SANAX<span class="text-green">TECH</span> <span class="header-logo-subtext">Pvt. Ltd.</span></span>
             </div>
             <h1 class="portal-title">Verification Portal</h1>
-            <p class="portal-subtitle">Verify the authenticity of employee & intern credentials.</p>
+            <p class="portal-subtitle">Official secure portal for verification purposes.</p>
         </header>
 
         <!-- Main Content Area -->
@@ -55,21 +56,10 @@
                             type="text" 
                             id="employeeIdInput" 
                             placeholder="Enter Employee / Intern ID" 
-                            maxlength="15" 
+                            maxlength="11" 
                             autocomplete="off"
                             spellcheck="false"
-                            class="text-security-masked"
                         >
-                        <button type="button" id="toggleInputMask" class="btn-toggle-mask" aria-label="Toggle ID Visibility">
-                            <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                                <line x1="1" y1="1" x2="23" y2="23"></line>
-                            </svg>
-                            <svg class="icon-eye hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </button>
                     </div>
                     <button type="button" id="verifyButton" class="btn-primary">
                         <span>Verify Credentials</span>
@@ -92,38 +82,7 @@
                 </div>
             </section>
 
-            <!-- Trust Features Section -->
-            <section class="trust-features">
-                <div class="trust-feature-card">
-                    <div class="trust-icon-wrapper">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                        </svg>
-                    </div>
-                    <h3>Direct Registry Lookup</h3>
-                    <p>Instantly verifies against the live registry of official Sanax Tech records.</p>
-                </div>
-                <div class="trust-feature-card">
-                    <div class="trust-icon-wrapper" style="background-color: rgba(16, 185, 129, 0.1); color: var(--color-success);">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                    </div>
-                    <h3>SSL Secured & Encrypted</h3>
-                    <p>All verification queries are encrypted, ensuring total credential privacy.</p>
-                </div>
-                <div class="trust-feature-card">
-                    <div class="trust-icon-wrapper" style="background-color: rgba(239, 68, 68, 0.1); color: var(--color-error);">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        </svg>
-                    </div>
-                    <h3>Anti-Scraping Shield</h3>
-                    <p>Advanced security rules block brute-force attempts and scraping.</p>
-                </div>
-            </section>
+
 
             <!-- Loading Spinner State (Hidden by default) -->
             <div class="loader-container hidden" id="loaderContainer">
@@ -150,6 +109,43 @@
             <div id="resultsWrapper">
                 <!-- Dynamic cards will be rendered here (Success, Error) -->
             </div>
+
+            <!-- Verification Guidelines Section -->
+            <section class="trust-features">
+                <div class="trust-feature-card">
+                    <div class="trust-icon-wrapper" style="background-color: rgba(0, 112, 243, 0.08); color: var(--accent-blue);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Locate ID Code</h3>
+                    <p>Find the unique 11-character ID code (e.g. STI2020XXXX) printed on the official certificate or document issued by Sanax Tech.</p>
+                </div>
+                <div class="trust-feature-card">
+                    <div class="trust-icon-wrapper" style="background-color: rgba(16, 185, 129, 0.1); color: var(--color-success);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </div>
+                    <h3>Status Indicators</h3>
+                    <p>Registry statuses include Active (for current team members), Completed (for successfully completed tenures), or Inactive.</p>
+                </div>
+                <div class="trust-feature-card">
+                    <div class="trust-icon-wrapper" style="background-color: rgba(239, 68, 68, 0.1); color: var(--color-error);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="trust-icon">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <h3>Document Integrity</h3>
+                    <p>Verify that the full name, role, and domain details retrieved from the registry match the printed copy exactly.</p>
+                </div>
+            </section>
         </main>
 
         <!-- Dynamic Security Lockout Screen (Rule 2 and Rule 4 overlays, Hidden by default) -->
@@ -186,9 +182,9 @@
                 <div class="footer-brand-section">
                     <div class="footer-logo-wrapper">
                         <img src="assets/logo.png" alt="Sanax Tech Logo" class="footer-logo-img">
-                        <span class="footer-logo-text">SANAX<span class="text-green">TECH</span></span>
+                        <span class="footer-logo-text">SANAX<span class="text-green">TECH</span> <span class="footer-logo-subtext">Pvt. Ltd.</span></span>
                     </div>
-                    <p class="footer-description">Official secure verification registry for Sanax Tech Pvt. Ltd. Confirm credentials, active employee/intern status, and designations instantly.</p>
+                    <p class="footer-description">Official verification registry for Sanax Tech Pvt. Ltd. Instantly verify the credentials, role, and tenure of our employees and interns.</p>
                     <div class="footer-social-links">
                         <a href="https://sanaxtech.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="X (Twitter)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-svg"><path d="M4 4l11.733 16h4.267l-11.733 -16z M4 20l6.768 -6.768 M20 4l-6.768 6.768"></path></svg>
@@ -222,7 +218,7 @@
                         <span class="footer-col-title">Company</span>
                         <a href="https://sanaxtech.com/#about" target="_blank" rel="noopener noreferrer" class="footer-link">About Us</a>
                         <a href="https://sanaxtech.com/#contact" target="_blank" rel="noopener noreferrer" class="footer-link">Contact</a>
-                        <a href="https://sanaxtech.com/term-of-service" target="_blank" rel="noopener noreferrer" class="footer-link">Privacy Policy</a>
+                        <a href="https://sanaxtech.com/term-of-service#privacy" target="_blank" rel="noopener noreferrer" class="footer-link">Privacy Policy</a>
                     </div>
                 </div>
             </div>
@@ -230,7 +226,7 @@
             <div class="footer-divider"></div>
 
             <div class="footer-bottom">
-                <span class="footer-copyright">&copy; 2026 SanaxTech™. All rights reserved.</span>
+                <span class="footer-copyright">&copy; 2026 Sanax Tech™ Pvt. Ltd. All rights reserved.</span>
                 <span class="footer-lang"><span class="globe-icon">🌐</span> English</span>
             </div>
         </footer>
