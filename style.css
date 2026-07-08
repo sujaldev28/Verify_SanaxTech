@@ -264,6 +264,12 @@ body {
     background-color: var(--bg-white);
 }
 
+/* Webkit-specific text security masking to prevent browser password manager interference */
+.text-security-masked {
+    -webkit-text-security: disc !important;
+}
+
+
 #employeeIdInput:focus + .search-icon {
     color: var(--accent-blue);
 }

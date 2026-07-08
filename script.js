@@ -55,6 +55,49 @@ const SecuritySystem = {
 // ==========================================================================
 // Data Layer - EmployeeService (Modular Integration)
 // ==========================================================================
+const FALLBACK_EMPLOYEES = [
+    {
+        "id": "STE20260701",
+        "name": "Sujal Hadge",
+        "role": "Full Stack Developer",
+        "domain": "Web Developmen",
+        "joiningDate": "2026-07-01",
+        "status": "Active"
+    },
+    {
+        "id": "STE20260702",
+        "name": "Om Dhage",
+        "role": "Full Stack Developer",
+        "domain": "Web Development",
+        "joiningDate": "2026-07-01",
+        "status": "Active"
+    },
+    {
+        "id": "STE20260703",
+        "name": "Muskan Mistry",
+        "role": "Full Stack Developer",
+        "domain": "Web Development",
+        "joiningDate": "2026-07-01",
+        "status": "Active"
+    },
+    {
+        "id": "STE20260704",
+        "name": "Himanshu Borkar",
+        "role": "Frontend Developer",
+        "domain": "Web Development",
+        "joiningDate": "2026-06-15",
+        "status": "Active"
+    },
+    {
+        "id": "STE20260705",
+        "name": "Rohan Fasate",
+        "role": "Frontend Developer",
+        "domain": "Web Development",
+        "joiningDate": "2026-06-15",
+        "status": "Active"
+    }
+];
+
 const EmployeeService = {
     cachedEmployees: null,
 
@@ -73,15 +116,18 @@ const EmployeeService = {
             // Emulating async API response delay for premium loading experience
             await new Promise(resolve => setTimeout(resolve, 800));
             
-            const response = await fetch('data/employees.json');
+            // Appending unique timestamp to bypass aggressive Hostinger/browser caching
+            const response = await fetch(`data/employees.json?v=${Date.now()}`);
             if (!response.ok) {
                 throw new Error(`Failed to load employees database. HTTP status: ${response.status}`);
             }
             this.cachedEmployees = await response.json();
             return this.cachedEmployees;
         } catch (error) {
-            console.error('Error fetching employees database:', error);
-            throw error;
+            console.warn('Error fetching employees database, using fallback data:', error);
+            // Fallback to local hardcoded data so the app functions on all environments
+            this.cachedEmployees = FALLBACK_EMPLOYEES;
+            return this.cachedEmployees;
         }
     },
 
@@ -122,6 +168,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const progressBarFill = document.getElementById('progressBarFill');
     const lockoutActions = document.getElementById('lockoutActions');
 
+    // Check if browser supports -webkit-text-security
+    const supportsTextSecurity = window.CSS && CSS.supports && CSS.supports('-webkit-text-security', 'disc');
+
+    // Initialize masking strategy
+    if (!supportsTextSecurity) {
+        // Fallback for non-WebKit browsers (e.g. Firefox)
+        employeeIdInput.type = 'password';
+        employeeIdInput.classList.remove('text-security-masked');
+    } else {
+        // Use CSS masking for WebKit browsers to prevent password manager popups
+        employeeIdInput.type = 'text';
+        employeeIdInput.classList.add('text-security-masked');
+    }
+
     // Load recent searches on bootstrap
     loadRecentSearches();
 
@@ -155,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Event Listeners
     verifyButton.addEventListener('click', handleVerification);
-    employeeIdInput.addEventListener('keypress', (e) => {
+    employeeIdInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             handleVerification();
         }
@@ -166,14 +226,30 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleInputMask.addEventListener('click', () => {
         const eyeOffIcon = toggleInputMask.querySelector('.icon-eye-off');
         const eyeIcon = toggleInputMask.querySelector('.icon-eye');
-        if (employeeIdInput.type === 'password') {
-            employeeIdInput.type = 'text';
-            eyeOffIcon.classList.add('hidden');
-            eyeIcon.classList.remove('hidden');
+        
+        if (supportsTextSecurity) {
+            // WebKit/Blink approach: toggle CSS masking class
+            const isMasked = employeeIdInput.classList.contains('text-security-masked');
+            if (isMasked) {
+                employeeIdInput.classList.remove('text-security-masked');
+                eyeOffIcon.classList.add('hidden');
+                eyeIcon.classList.remove('hidden');
+            } else {
+                employeeIdInput.classList.add('text-security-masked');
+                eyeOffIcon.classList.remove('hidden');
+                eyeIcon.classList.add('hidden');
+            }
         } else {
-            employeeIdInput.type = 'password';
-            eyeOffIcon.classList.remove('hidden');
-            eyeIcon.classList.add('hidden');
+            // Fallback (Firefox) approach: toggle type property
+            if (employeeIdInput.type === 'password') {
+                employeeIdInput.type = 'text';
+                eyeOffIcon.classList.add('hidden');
+                eyeIcon.classList.remove('hidden');
+            } else {
+                employeeIdInput.type = 'password';
+                eyeOffIcon.classList.remove('hidden');
+                eyeIcon.classList.add('hidden');
+            }
         }
     });
 
@@ -194,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Check for Empty Search
         if (!normalizedId) {
             employeeIdInput.classList.add('shake-input');
-            displayError("Please enter an Employee ID.", true);
+            displayError("Please enter an Employee or Intern ID.", "warning");
             return;
         }
 
@@ -207,7 +283,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Log as failed attempt for security checks (Rule 3)
             SecuritySystem.logFailedAttempt(normalizedId);
             
-            displayError(`Invalid Employee ID format.`, false);
+            displayError("The entered ID format is incorrect.", "invalid_format");
             
             // Perform Security Assessment
             detectSuspiciousActivity(normalizedId);
@@ -235,14 +311,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Failure: ID is valid format but doesn't exist in registry
                 SecuritySystem.logFailedAttempt(normalizedId);
                 
-                displayError('not_found', false);
+                displayError('not_found', 'not_found');
                 
                 // Perform Security Assessment
                 detectSuspiciousActivity(normalizedId);
             }
         } catch (error) {
             hideLoading();
-            displayError("A database connection error occurred. Please try again later.", true);
+            displayError("A database connection error occurred. Please try again later.", "warning");
         }
     }
 
@@ -292,17 +368,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    VERIFIED EMPLOYEE
+                    VERIFIED PERSONNEL
                 </div>
 
                 <div class="employee-grid">
                     <div class="grid-item grid-item-full">
-                        <span class="grid-label">Employee Name</span>
+                        <span class="grid-label">Full Name</span>
                         <span class="grid-value employee-name">${escapeHTML(employee.name)}</span>
                     </div>
                     
                     <div class="grid-item">
-                        <span class="grid-label">Employee ID</span>
+                        <span class="grid-label">ID Number</span>
                         <div class="grid-value-wrapper">
                             <span class="grid-value" id="displayedEmployeeId" style="font-family: monospace; letter-spacing: 0.5px;">STE••••${employee.id.slice(-4)}</span>
                             <button type="button" id="toggleDisplayMask" class="btn-toggle-display-mask" aria-label="Reveal ID">
@@ -386,14 +462,14 @@ document.addEventListener('DOMContentLoaded', () => {
     /**
      * Displays error card for failed search or invalid validation.
      * @param {string} message 
-     * @param {boolean} isEmptySearch Specifies if the error card represents a simple empty input warning
+     * @param {string} errorType Specifies type of error: 'warning', 'invalid_format', or 'not_found'
      */
-    function displayError(message, isEmptySearch = false) {
+    function displayError(message, errorType = 'not_found') {
         resultsWrapper.innerHTML = '';
         const section = document.createElement('section');
         section.className = 'card glass-card result-card error-card';
 
-        if (isEmptySearch) {
+        if (errorType === 'warning') {
             section.style.borderTopColor = 'var(--color-warning)';
             const details = document.createElement('div');
             details.className = 'error-details';
@@ -416,22 +492,51 @@ document.addEventListener('DOMContentLoaded', () => {
             details.appendChild(title);
             details.appendChild(msg);
             section.appendChild(details);
+        } else if (errorType === 'invalid_format') {
+            section.style.borderTopColor = 'var(--color-error)';
+            
+            const header = document.createElement('div');
+            header.className = 'result-status-header error';
+            header.innerHTML = '<svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> INVALID FORMAT';
+
+            const details = document.createElement('div');
+            details.className = 'error-details';
+
+            const title = document.createElement('h3');
+            title.className = 'error-title';
+            title.style.color = 'var(--color-error)';
+            title.textContent = 'Format Verification Error';
+
+            const msg = document.createElement('p');
+            msg.className = 'error-message';
+            msg.textContent = message;
+
+            const hint = document.createElement('p');
+            hint.className = 'error-action-text';
+            hint.style.color = 'var(--text-muted)';
+            hint.textContent = 'The ID must follow the desired format: STE followed by 8 digits (e.g., STE20260701).';
+
+            details.appendChild(title);
+            details.appendChild(msg);
+            details.appendChild(hint);
+            section.appendChild(header);
+            section.appendChild(details);
         } else {
             const header = document.createElement('div');
             header.className = 'result-status-header error';
-            header.innerHTML = '<svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> INVALID EMPLOYEE ID';
+            header.innerHTML = '<svg class="icon-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> INVALID ID';
 
             const details = document.createElement('div');
             details.className = 'error-details';
 
             const msg = document.createElement('p');
             msg.className = 'error-message';
-            msg.textContent = 'This Employee ID does not exist in the official records of Sanax Tech Pvt. Ltd.';
+            msg.textContent = 'This ID does not exist in the official records of Sanax Tech Pvt. Ltd.';
 
             const hint = document.createElement('p');
             hint.className = 'error-action-text';
             hint.style.color = 'var(--text-muted)';
-            hint.textContent = 'Please double check the format or reach out to the organization for assistance.';
+            hint.textContent = 'Please double check the ID or reach out to the organization for assistance.';
 
             details.appendChild(msg);
             details.appendChild(hint);
@@ -565,26 +670,30 @@ document.addEventListener('DOMContentLoaded', () => {
     // Local Storage Recent Searches Cache
     // ==========================================================================
     function saveRecentSearch(id) {
-        let recent = [];
         try {
-            recent = JSON.parse(localStorage.getItem('sanax_recent_verifications')) || [];
-        } catch(e) {
-            recent = [];
+            let recent = [];
+            try {
+                recent = JSON.parse(localStorage.getItem('sanax_recent_verifications')) || [];
+            } catch(e) {
+                recent = [];
+            }
+
+            // Clean duplicates
+            recent = recent.filter(item => item.toUpperCase() !== id.toUpperCase());
+            
+            // Add to front of array
+            recent.unshift(id);
+
+            // Keep only top 5 entries
+            if (recent.length > 5) {
+                recent = recent.slice(0, 5);
+            }
+
+            localStorage.setItem('sanax_recent_verifications', JSON.stringify(recent));
+            loadRecentSearches();
+        } catch (error) {
+            console.warn('LocalStorage is disabled or not accessible. Skip caching recent search:', error);
         }
-
-        // Clean duplicates
-        recent = recent.filter(item => item.toUpperCase() !== id.toUpperCase());
-        
-        // Add to front of array
-        recent.unshift(id);
-
-        // Keep only top 5 entries
-        if (recent.length > 5) {
-            recent = recent.slice(0, 5);
-        }
-
-        localStorage.setItem('sanax_recent_verifications', JSON.stringify(recent));
-        loadRecentSearches();
     }
 
     function loadRecentSearches() {

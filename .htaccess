@@ -1,0 +1,28 @@
+# ----------------------------------------------------------------------
+# MIME Types
+# ----------------------------------------------------------------------
+
+# Ensure .json files are served with the correct application/json MIME type
+<IfModule mod_mime.c>
+    AddType application/json .json
+</IfModule>
+
+# ----------------------------------------------------------------------
+# CORS (Cross-Origin Resource Sharing) headers
+# ----------------------------------------------------------------------
+
+# Permit fetching files from the site locally and handles potential CORS blocks
+<IfModule mod_headers.c>
+    <FilesMatch "\.(json)$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+    </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security & Browsing Settings
+# ----------------------------------------------------------------------
+
+# Disable folder/directory index listing for security
+Options -Indexes

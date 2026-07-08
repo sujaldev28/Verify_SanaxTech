@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Verification Portal - Sanax Tech Pvt. Ltd.</title>
-    <meta name="description" content="Verify the authenticity of employee credentials and employment status with Sanax Tech Pvt. Ltd. Official secure portal.">
-    <link rel="icon" type="image/png" href="assets/favicon.ico">
+    <title>Employee & Intern Verification Portal - Sanax Tech Pvt. Ltd.</title>
+    <meta name="description" content="Verify the authenticity of employee and intern credentials with Sanax Tech Pvt. Ltd. Official secure portal.">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,10 +22,10 @@
         <!-- Main Header -->
         <header class="main-header">
             <div class="logo-wrapper">
-                <img src="assets/logo.svg" alt="Sanax Tech Logo" class="company-logo" id="companyLogo">
+                <img src="assets/logo.png" alt="Sanax Tech Logo" class="company-logo" id="companyLogo">
             </div>
-            <h1 class="portal-title">Employee Verification Portal</h1>
-            <p class="portal-subtitle">Verify the authenticity of employee credentials.</p>
+            <h1 class="portal-title">Verification Portal</h1>
+            <p class="portal-subtitle">Verify the authenticity of employee & intern credentials.</p>
         </header>
 
         <!-- Main Content Area -->
@@ -40,8 +40,8 @@
                         </svg>
                         SECURE VERIFICATION SYSTEM
                     </span>
-                    <h2>Employee Registry</h2>
-                    <p class="card-desc">Enter the unique Employee ID provided on the certificate or document to retrieve official employment status.</p>
+                    <h2>Personnel Registry</h2>
+                    <p class="card-desc">Enter the unique ID provided on the certificate or document to retrieve official status.</p>
                 </div>
 
                 <!-- Input verification form -->
@@ -52,12 +52,13 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                         <input 
-                            type="password" 
+                            type="text" 
                             id="employeeIdInput" 
-                            placeholder="Enter Employee ID" 
+                            placeholder="Enter Employee / Intern ID" 
                             maxlength="15" 
                             autocomplete="off"
                             spellcheck="false"
+                            class="text-security-masked"
                         >
                         <button type="button" id="toggleInputMask" class="btn-toggle-mask" aria-label="Toggle ID Visibility">
                             <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -184,10 +185,10 @@
             <div class="footer-top">
                 <div class="footer-brand-section">
                     <div class="footer-logo-wrapper">
-                        <img src="assets/logo.svg" alt="Sanax Tech Logo" class="footer-logo-img">
+                        <img src="assets/logo.png" alt="Sanax Tech Logo" class="footer-logo-img">
                         <span class="footer-logo-text">SANAX<span class="text-green">TECH</span></span>
                     </div>
-                    <p class="footer-description">Official secure verification registry for Sanax Tech Pvt. Ltd. Confirm credentials, active employment status, and official designations instantly.</p>
+                    <p class="footer-description">Official secure verification registry for Sanax Tech Pvt. Ltd. Confirm credentials, active employee/intern status, and designations instantly.</p>
                     <div class="footer-social-links">
                         <a href="https://sanaxtech.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="X (Twitter)">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-svg"><path d="M4 4l11.733 16h4.267l-11.733 -16z M4 20l6.768 -6.768 M20 4l-6.768 6.768"></path></svg>
