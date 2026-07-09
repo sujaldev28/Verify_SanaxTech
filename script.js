@@ -92,49 +92,6 @@ const SecuritySystem = {
 // ==========================================================================
 // Data Layer - EmployeeService (Modular Integration)
 // ==========================================================================
-const FALLBACK_EMPLOYEES = [
-    {
-        "id": "STI20260701",
-        "name": "Sujal Hadge",
-        "role": "Full Stack Developer",
-        "domain": "Web Development",
-        "joiningDate": "2026-07-01",
-        "status": "Active"
-    },
-    {
-        "id": "STI20260702",
-        "name": "Om Dhage",
-        "role": "Full Stack Developer",
-        "domain": "Web Development",
-        "joiningDate": "2026-07-01",
-        "status": "Active"
-    },
-    {
-        "id": "STI20260703",
-        "name": "Muskan Mistry",
-        "role": "Full Stack Developer",
-        "domain": "Web Development",
-        "joiningDate": "2026-07-01",
-        "status": "Active"
-    },
-    {
-        "id": "STI20260704",
-        "name": "Himanshu Borkar",
-        "role": "Frontend Developer",
-        "domain": "Web Development",
-        "joiningDate": "2026-07-01",
-        "status": "Active"
-    },
-    {
-        "id": "STI20260705",
-        "name": "Rohan Fasate",
-        "role": "Frontend Developer",
-        "domain": "Web Development",
-        "joiningDate": "2026-07-01",
-        "status": "Active"
-    }
-];
-
 const EmployeeService = {
     cachedEmployees: null,
 
@@ -161,25 +118,31 @@ const EmployeeService = {
             this.cachedEmployees = await response.json();
             return this.cachedEmployees;
         } catch (error) {
-            console.warn('Error fetching employees database, using fallback data:', error);
-            // Fallback to local hardcoded data so the app functions on all environments
-            this.cachedEmployees = FALLBACK_EMPLOYEES;
+            console.warn('Error fetching employees database:', error);
+            this.cachedEmployees = [];
             return this.cachedEmployees;
         }
     },
 
-    /**
-     * Query the employees registry for a matching ID.
-     * Performs normalize-search (case-insensitive, trims white space).
-     * @param {string} id Unique Employee ID to look up
-     * @returns {Promise<Object|null>} Matching employee object or null
-     */
     async searchEmployee(id) {
-        const employees = await this.loadEmployees();
-        const normalizedId = id.trim().toLowerCase();
+        const normalizedId = id.trim().toUpperCase();
         
-        const match = employees.find(employee => employee.id.trim().toLowerCase() === normalizedId);
-        return match || null;
+        // Emulating async API response delay for premium loading experience
+        await new Promise(resolve => setTimeout(resolve, 800));
+
+        // Query the secure server-side PHP endpoint
+        const response = await fetch(`verify.php?id=${encodeURIComponent(normalizedId)}`);
+        
+        // If the record was not found
+        if (response.status === 404) {
+            return null;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Secure lookup failed. HTTP status: ${response.status}`);
+        }
+
+        return await response.json();
     }
 };
 
